@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task Submission</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --card: #16161f;
+      --border: rgba(255,255,255,0.07);
+      --border-focus: rgba(99,179,237,0.5);
+      --accent: #63b3ed;
+      --accent2: #f6ad55;
+      --accent3: #68d391;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --error: #fc8181;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(99,179,237,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,179,237,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      animation: float 8s ease-in-out infinite;
+    }
+    .orb-1 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(99,179,237,0.12), transparent 70%);
+      top: -100px; left: -100px;
+      animation-delay: 0s;
+    }
+    .orb-2 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(246,173,85,0.08), transparent 70%);
+      bottom: -50px; right: -50px;
+      animation-delay: -4s;
+    }
+    .orb-3 {
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(104,211,145,0.08), transparent 70%);
+      top: 50%; right: 20%;
+      animation-delay: -2s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    
+    .header {
+      margin-bottom: 40px;
+      animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(99,179,237,0.08);
+      border: 1px solid rgba(99,179,237,0.2);
+      color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    .badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(32px, 6vw, 48px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(99,179,237,0.4), rgba(246,173,85,0.4), transparent);
+    }
+
+    
+    .steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .step-dot {
+      height: 3px;
+      border-radius: 100px;
+      background: var(--border);
+      flex: 1;
+      transition: background 0.4s ease;
+    }
+
+    .step-dot.active { background: var(--accent); }
+    .step-dot.done { background: var(--accent3); }
+
+    
+    .field {
+      margin-bottom: 20px;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .field:nth-child(1) { animation-delay: 0.25s; }
+    .field:nth-child(2) { animation-delay: 0.3s; }
+    .field:nth-child(3) { animation-delay: 0.35s; }
+    .field:nth-child(4) { animation-delay: 0.4s; }
+    .field:nth-child(5) { animation-delay: 0.45s; }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-family: 'Syne', sans-serif;
+    }
+
+    label .icon {
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      transition: all 0.25s ease;
+      outline: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(255,255,255,0.18);
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--border-focus);
+      background: rgba(99,179,237,0.04);
+      box-shadow: 0 0 0 3px rgba(99,179,237,0.08), 0 0 20px rgba(99,179,237,0.05);
+    }
+
+    input:valid:not(:placeholder-shown) {
+      border-color: rgba(104,211,145,0.3);
+    }
+
+    textarea {
+      resize: none;
+      height: 110px;
+      line-height: 1.6;
+    }
+
+    input[type="date"] {
+      color-scheme: dark;
+    }
+
+    
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .row { grid-template-columns: 1fr; }
+      .card { padding: 28px 24px; }
+    }
+
+    
+    .btn-wrap {
+      margin-top: 28px;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 16px 32px;
+      background: linear-gradient(135deg, var(--accent), #4299e1);
+      border: none;
+      border-radius: 12px;
+      color: #0a0a0f;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    button[type="submit"]::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    button[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(99,179,237,0.35);
+    }
+
+    button[type="submit"]:hover::before { opacity: 1; }
+
+    button[type="submit"]:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 15px rgba(99,179,237,0.2);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-arrow {
+      transition: transform 0.25s ease;
+    }
+
+    button[type="submit"]:hover .btn-arrow {
+      transform: translateX(4px);
+    }
+
+    
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(10,10,15,0.3);
+      border-top-color: #0a0a0f;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    
+    #responseMsg {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    #responseMsg.success {
+      background: rgba(104,211,145,0.08);
+      border: 1px solid rgba(104,211,145,0.25);
+      color: var(--accent3);
+      display: flex;
+    }
+
+    #responseMsg.error {
+      background: rgba(252,129,129,0.08);
+      border: 1px solid rgba(252,129,129,0.25);
+      color: var(--error);
+      display: flex;
+    }
+
+    .msg-icon { font-size: 18px; flex-shrink: 0; }
+
+    
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 12px;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
+    }
+
+    .footer span { color: var(--accent); }
+
+    
+    .success-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--card);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 10;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .success-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .success-icon {
+      width: 72px; height: 72px;
+      background: rgba(104,211,145,0.1);
+      border: 2px solid rgba(104,211,145,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes scaleIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .success-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent3);
+    }
+
+    .success-sub {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .btn-reset {
+      margin-top: 8px;
+      padding: 12px 28px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(99,179,237,0.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="page">
+    <div class="container">
+
+      <div class="header">
+        <div class="badge">Task Manager</div>
+        <h1>Submit Your<br><span>Task</span></h1>
+        <p class="subtitle">Fill in the details below to log your task<br>into the system database.</p>
+      </div>
+
+      <div class="card">
+       
+
+        
+        <div class="steps">
+          <div class="step-dot active" id="dot1"></div>
+          <div class="step-dot" id="dot2"></div>
+          <div class="step-dot" id="dot3"></div>
+          <div class="step-dot" id="dot4"></div>
+          <div class="step-dot" id="dot5"></div>
+        </div>
+
+        <form id="taskForm" autocomplete="off">
+
+          <div class="row">
+            <div class="field">
+              <label><span class="icon">👤</span> Your Name</label>
+              <div class="input-wrap">
+                <input type="text" id="name" placeholder="e.g. Name" required />
+              </div>
+            </div>
+            <div class="field">
+              <label><span class="icon">✉️</span> Email</label>
+              <div class="input-wrap">
+                <input type="email" id="email" placeholder="@email.com" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label><span class="icon">📌</span> Task Title</label>
+            <div class="input-wrap">
+              <input type="text" id="title" placeholder="e.g. Build login page" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label><span class="icon">📝</span> Description</label>
+            <div class="input-wrap">
+              <textarea id="description" placeholder="Describe what this task involves..." required></textarea>
+            </div>
+          </div>
+
+          <div class="field">
+            <label><span class="icon">📅</span> Due Date</label>
+            <div class="input-wrap">
+              <input type="date" id="dueDate" required />
+            </div>
+          </div>
+
+          <div class="btn-wrap">
+            <button type="submit" id="submitBtn">
+              <div class="btn-inner">
+                <div class="spinner" id="spinner"></div>
+                <span id="btnText">Submit Task</span>
+                <span class="btn-arrow" id="btnArrow">→</span>
+              </div>
+            </button>
+            <div id="responseMsg">
+              <span class="msg-icon" id="msgIcon"></span>
+              <span id="msgText"></span>
+            </div>
+          </div>
+
+        </form>
+
+        
+        <div class="success-overlay" id="successOverlay">
+          <div class="success-icon">✓</div>
+          <div class="success-title">Task Submitted!</div>
+          <p class="success-sub">Your task has been saved to the<br>database successfully.</p>
+          <button class="btn-reset" id="resetBtn">Submit Another Task</button>
+        </div>
+
+      </div>
+
+      <div class="footer">
+        Powered by <span>Flask</span> + <span>MongoDB Atlas</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    
+    const fields = ['name', 'email', 'title', 'description', 'dueDate'];
+    const dots = [dot1, dot2, dot3, dot4, dot5];
+
+    fields.forEach((id, i) => {
+      document.getElementById(id).addEventListener('input', () => {
+        const val = document.getElementById(id).value.trim();
+        dots[i].className = 'step-dot ' + (val ? 'done' : 'active');
+        
+        const nextEmpty = fields.findIndex(f => !document.getElementById(f).value.trim());
+        dots.forEach((d, j) => {
+          const fieldVal = document.getElementById(fields[j]).value.trim();
+          d.className = 'step-dot ' + (fieldVal ? 'done' : (j === nextEmpty ? 'active' : ''));
+        });
+      });
+    });
+
+    document.getElementById("taskForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById("submitBtn");
+      const spinner = document.getElementById("spinner");
+      const btnText = document.getElementById("btnText");
+      const btnArrow = document.getElementById("btnArrow");
+      const responseMsg = document.getElementById("responseMsg");
+
+      btn.disabled = true;
+      spinner.style.display = "block";
+      btnText.textContent = "Submitting...";
+      btnArrow.style.display = "none";
+      responseMsg.className = '';
+      responseMsg.style.display = 'none';
+
+      const data = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        dueDate: document.getElementById("dueDate").value
+      };
+
+      try {
+        const res = await fetch("/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+
+        if (res.ok) {
+          setTimeout(() => {
+            document.getElementById("successOverlay").classList.add("show");
+          }, 300);
+        } else {
+          document.getElementById("msgIcon").textContent = "⚠️";
+          document.getElementById("msgText").textContent = result.message;
+          responseMsg.className = 'error';
+          btn.disabled = false;
+          spinner.style.display = "none";
+          btnText.textContent = "Submit Task";
+          btnArrow.style.display = "inline";
+        }
+      } catch (err) {
+        document.getElementById("msgIcon").textContent = "⚠️";
+        document.getElementById("msgText").textContent = "Connection error. Please try again.";
+        responseMsg.className = 'error';
+        btn.disabled = false;
+        spinner.style.display = "none";
+        btnText.textContent = "Submit Task";
+        btnArrow.style.display = "inline";
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("successOverlay").classList.remove("show");
+      document.getElementById("taskForm").reset();
+      document.getElementById("submitBtn").disabled = false;
+      document.getElementById("spinner").style.display = "none";
+      document.getElementById("btnText").textContent = "Submit Task";
+      document.getElementById("btnArrow").style.display = "inline";
+      dots.forEach((d, i) => d.className = 'step-dot ' + (i === 0 ? 'active' : ''));
+    });
+  </script>
+
+</body>
+</html>
